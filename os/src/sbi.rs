@@ -20,3 +20,14 @@ pub fn shutdown() -> ! {
     }
     loop {}
 }
+
+pub fn set_timer(timer: usize) {
+    unsafe {
+        asm!(
+            "ecall",
+            in("a0") timer,
+            in("a6") 0,
+            in("a7") 0x54494D45,  // SBI TIME extension
+        );
+    }
+}
