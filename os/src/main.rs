@@ -1,7 +1,14 @@
 #![no_std]
 #![no_main]
+#![feature(alloc_error_handler)]
+#![allow(unused_imports)]
 
 use core::arch::global_asm;
+
+extern crate alloc;
+
+#[macro_use]
+extern crate bitflags;
 
 #[macro_use]
 mod console;
@@ -13,6 +20,8 @@ mod loader;
 mod config;
 mod task;
 mod timer;
+mod sync;
+mod mm;
 
 global_asm!(include_str!("entry.asm"));
 global_asm!(include_str!("link_app.S"));
@@ -31,10 +40,12 @@ fn clear_bss() {
 pub fn rust_main() -> ! {
     clear_bss();
     println!("[kernel] Hello, world!");
+    mm::init();
+    println!("[kernel] back to world!");
+    mm::remap_test();
     trap::init();
     trap::enable_timer_interrupt();
     timer::set_next_trigger();
-    loader::load_apps();
     task::run_first_task();
     panic!("Unreachable in rust_main!");
 }
