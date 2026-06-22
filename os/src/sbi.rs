@@ -11,6 +11,18 @@ pub fn console_putchar(c: usize) {
     }
 }
 
+pub fn console_getchar() -> usize {
+    let mut c: usize;
+    unsafe {
+        asm!(
+            "ecall",
+            in("a7") 2,
+            lateout("a0") c,
+        );
+    }
+    c
+}
+
 pub fn shutdown() -> ! {
     unsafe {
         asm!(
